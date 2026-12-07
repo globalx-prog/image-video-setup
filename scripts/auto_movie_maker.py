@@ -620,7 +620,7 @@ def build_api_prompt_ref2v(scene_prompt, character_image_name, character2_image_
         "1": {
             "class_type": "UNETLoader",
             "inputs": {
-                "unet_name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+                "unet_name": "minimax_h3_ref2va_int8_convrot.safetensors",
                 "weight_dtype": "default"
             }
         },
@@ -643,7 +643,7 @@ def build_api_prompt_ref2v(scene_prompt, character_image_name, character2_image_
         "5": {
             "class_type": "LoraLoaderModelOnly",
             "inputs": {
-                "lora_name": "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+                "lora_name": "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
                 "strength_model": 1.0,
                 "model": ["1", 0]
             }
@@ -772,7 +772,7 @@ def build_api_prompt_i2v(scene_prompt, start_image_name, width=864, height=480, 
         seed = int(time.time() * 1000) % (2**31)
 
     if steps is None:
-        steps = 4 if turbo else 20
+        steps = 8 if turbo else 20
     length = max(5, round(duration * 24)) + (5 - (max(5, round(duration * 24)) % 17)) % 17
 
     graph = {

@@ -5,6 +5,7 @@
 # Befreit auf einen Schlag:
 # 1. GPU-VRAM & Compute-Pipelines:
 #    - Ollama Modelle sauber entladen (prüft lokal 127.0.0.1 UND Remote/Tailscale)
+#    - Strata LLM-Engine sauber entladen (/admin/unload am Proxy + Fallback für Direktstart)
 #    - ComfyUI Jobs abbrechen (/interrupt) & PyTorch Caches leeren (/free)
 #    - Optionaler/automatischer Service-Restart bei blockiertem ROCm-VRAM
 # 2. System-RAM (Host-Arbeitsspeicher & Linux Page-Caches)
@@ -15,7 +16,8 @@
 # Optionen:
 #   -r, --restart       Startet ComfyUI sauber neu (beendet blockierte Diffusion-Jobs)
 #   -k, --kill-ollama   Startet Ollama-Dienst frisch neu (beendet festhängende llama-server Instanzen)
-#   -f, --force         Vollständiger Force-Reset (ComfyUI + Ollama Neustart + DPM Reset)
+#   -s, --kill-strata   Beendet Strata-Engine-Prozesse hart (SIGKILL-Fallback)
+#   -f, --force         Vollständiger Force-Reset (ComfyUI + Ollama + Strata + DPM Reset)
 #   -h, --help          Zeigt diese Hilfe an
 # ==============================================================================
 
@@ -29,6 +31,7 @@ NC='\033[0m'
 
 RESTART_COMFY=false
 KILL_OLLAMA=false
+KILL_STRATA=false
 FORCE_MODE=false
 
 for arg in "$@"; do
@@ -39,10 +42,14 @@ for arg in "$@"; do
         -k|--kill-ollama)
             KILL_OLLAMA=true
             ;;
+        -s|--kill-strata)
+            KILL_STRATA=true
+            ;;
         -f|--force)
             FORCE_MODE=true
             RESTART_COMFY=true
             KILL_OLLAMA=true
+            KILL_STRATA=true
             ;;
         -h|--help)
             echo -e "${BOLD}Nutzung:${NC} $0 [OPTIONEN]"
@@ -50,7 +57,8 @@ for arg in "$@"; do
             echo "Optionen:"
             echo "  -r, --restart       Startet ComfyUI-Dienst sauber neu (beendet hängende ROCm-Pipelines)"
             echo "  -k, --kill-ollama   Startet den lokalen Ollama-Dienst frisch neu"
-            echo "  -f, --force         Aggressiver Reset (ComfyUI + Ollama Neustart + GPU-DPM Reset)"
+            echo "  -s, --kill-strata   Beendet Strata-Engine-Prozesse hart (SIGKILL-Fallback)"
+            echo "  -f, --force         Aggressiver Reset (ComfyUI + Ollama + Strata + GPU-DPM Reset)"
             echo "  -h, --help          Zeigt diese Hilfe"
             exit 0
             ;;
@@ -64,7 +72,7 @@ echo -e "${BLUE}================================================================
 # ------------------------------------------------------------------------------
 # 1. OLLAMA VRAM & COMPUTE BEREINIGUNG (LOKAL + REMOTE)
 # ------------------------------------------------------------------------------
-echo -e "\n${YELLOW}▶ [1/5] Prüfe aktive Ollama-Modelle (VRAM-Freigabe)...${NC}"
+echo -e "\n${YELLOW}▶ [1/6] Prüfe aktive Ollama-Modelle (VRAM-Freigabe)...${NC}"
 
 # 1a. IMMER zuerst die lokale Ollama-Instanz prüfen (127.0.0.1:11434)
 LOCAL_OLLAMA_HOST="http://127.0.0.1:11434"
@@ -118,9 +126,45 @@ else
 fi
 
 # ------------------------------------------------------------------------------
-# 2. COMFYUI VRAM & PYTORCH CACHES LEEREN
+# 2. STRATA VRAM & ENGINE BEREINIGUNG
 # ------------------------------------------------------------------------------
-echo -e "\n${YELLOW}▶ [2/5] Sende Bereinigungsbefehl an ComfyUI (Port 8188)...${NC}"
+echo -e "\n${YELLOW}▶ [2/6] Prüfe aktive Strata-Instanzen (VRAM-Freigabe)...${NC}"
+
+STRATA_UNLOADED=false
+STRATA_PROXY_RESP=$(curl -s -m 15 -X POST http://127.0.0.1:8080/admin/unload 2>/dev/null || true)
+if echo "$STRATA_PROXY_RESP" | grep -q '"unloaded"'; then
+    echo -e "${GREEN}✓ Strata über On-Demand-Proxy (Port 8080/admin/unload) entladen.${NC}"
+    STRATA_UNLOADED=true
+fi
+
+# Prüfe, ob noch Strata-Engine- oder Server-Prozesse laufen (z. B. Direktstart ohne Proxy oder verwaiste Kindprozesse)
+STRATA_PATTERN="/Strata/terminal/(serve/server\.py|engine/strata)"
+if pgrep -f "$STRATA_PATTERN" >/dev/null 2>&1; then
+    echo "   - Beende laufende Strata-Server-/Engine-Prozesse..."
+    pkill -TERM -f "$STRATA_PATTERN" 2>/dev/null || true
+    for _ in 1 2 3 4 5; do
+        pgrep -f "$STRATA_PATTERN" >/dev/null 2>&1 || break
+        sleep 1
+    done
+    if pgrep -f "$STRATA_PATTERN" >/dev/null 2>&1; then
+        if [ "$KILL_STRATA" = true ]; then
+            pkill -KILL -f "$STRATA_PATTERN" 2>/dev/null || true
+            sleep 1
+            echo -e "${GREEN}✓ Verbleibende Strata-Prozesse hart beendet (SIGKILL).${NC}"
+        else
+            echo -e "${YELLOW}⚠️ Einige Strata-Prozesse laufen noch (nutze --kill-strata oder --force).${NC}"
+        fi
+    else
+        echo -e "${GREEN}✓ Strata-Prozesse sauber beendet.${NC}"
+    fi
+elif [ "$STRATA_UNLOADED" = false ]; then
+    echo "✓ Keine aktiven Strata-Instanzen gefunden."
+fi
+
+# ------------------------------------------------------------------------------
+# 3. COMFYUI VRAM & PYTORCH CACHES LEEREN
+# ------------------------------------------------------------------------------
+echo -e "\n${YELLOW}▶ [3/6] Sende Bereinigungsbefehl an ComfyUI (Port 8188)...${NC}"
 
 # Schritt 2a: Eventuell laufende Generierung abbrechen
 curl -s -m 2 -X POST http://127.0.0.1:8188/interrupt -o /dev/null 2>/dev/null || true
@@ -155,7 +199,7 @@ fi
 # ------------------------------------------------------------------------------
 # 3. SYSTEM-RAM & LINUX PAGE-CACHES BEREINIGEN
 # ------------------------------------------------------------------------------
-echo -e "\n${YELLOW}▶ [3/5] Bereinige System-RAM & Linux Dateisystem-Caches...${NC}"
+echo -e "\n${YELLOW}▶ [4/6] Bereinige System-RAM & Linux Dateisystem-Caches...${NC}"
 sync
 if command -v sudo >/dev/null 2>&1; then
     if echo 3 | sudo -n tee /proc/sys/vm/drop_caches >/dev/null 2>&1; then
@@ -170,7 +214,7 @@ fi
 # ------------------------------------------------------------------------------
 # 4. SWAP-AUSLAGERUNG IN DEN RAM ZURÜCKHOLEN
 # ------------------------------------------------------------------------------
-echo -e "\n${YELLOW}▶ [4/5] Prüfe SWAP-Auslagerung auf der SSD...${NC}"
+echo -e "\n${YELLOW}▶ [5/6] Prüfe SWAP-Auslagerung auf der SSD...${NC}"
 SWAP_USED_MB=$(free -m 2>/dev/null | awk '/Swap:/ {print $3}')
 RAM_AVAIL_MB=$(free -m 2>/dev/null | awk '/Mem:/ {print $7}')
 
@@ -206,7 +250,7 @@ fi
 # ------------------------------------------------------------------------------
 # 5. GPU DPM & POWER-PROFIL RESET (ANTI-RUCKEL-SCHLÜSSEL)
 # ------------------------------------------------------------------------------
-echo -e "\n${YELLOW}▶ [5/5] Prüfe W7800 Hardware-Status & GPU-Compute-Last...${NC}"
+echo -e "\n${YELLOW}▶ [6/6] Prüfe W7800 Hardware-Status & GPU-Compute-Last...${NC}"
 
 CARD_DIR=""
 for c in /sys/class/drm/card[0-9]*/device; do

@@ -36,7 +36,7 @@ def pil_to_tensor(img: Image.Image) -> torch.Tensor:
 
 
 def tensor_to_pil(t: torch.Tensor) -> Image.Image:
-    arr = np.clip(t.squeeze(0).cpu().numpy() * 255.0, 0, 255).astype(np.uint8)
+    arr = np.clip(t.detach().squeeze(0).cpu().numpy() * 255.0, 0, 255).astype(np.uint8)
     return Image.fromarray(arr)
 
 
@@ -68,29 +68,33 @@ def run_comfyui_hair_and_face_workflow():
     restored_face_img = Image.blend(tensor_to_pil(t_cf), tensor_to_pil(t_gfp), 0.45)
 
     # 3. Vor-Tönung des ausgebrannten grünstichigen Haarbereichs auf ein neutrales, warmes Blond als Init-Image für SDXL,
-    #    damit Juggernaut-XL bei denoise=0.42 echte blonde Haarsträhnen statt Grünstich-Weiß erzeugt
+    #    mit fließendem, butterweichem Übergang zur Stirn (keine harte Ellipsen-Kante!)
     arr = np.array(restored_face_img).astype(np.float32)
     hair_mask_np = np.zeros((H, W), dtype=np.float32)
-    for y in range(int(H * 0.54)):
+    for y in range(int(H * 0.56)):
         yw = 1.0 if y < int(H * 0.36) else max(0.0, (H * 0.54 - y) / (H * 0.18))
         for x in range(W):
             r, g, b = arr[y, x]
             lum = 0.299 * r + 0.587 * g + 0.114 * b
-            # Überstrahltes Haar hat hohes lum (>175) und g >= r - 6
-            if lum > 170 and (g >= r - 8):
-                # Nicht in die Stirnhaut (unten Mitte) eingreifen
-                in_forehead_skin = ((x - W * 0.52) / (W * 0.23)) ** 2 + ((y - H * 0.48) / (H * 0.12)) ** 2 < 1.0
-                if not in_forehead_skin:
-                    hm = yw * min(1.0, (lum - 170.0) / 50.0)
+            # Im überstrahlten Haar ist g >= r - 2; auf der Stirnhaut ist r deutlich größer als g (r - g > 6)
+            skin_warmth = max(0.0, min(1.0, (r - g + 1.0) / 10.0))
+            # Sanfte weiche Schutz-Zone über den Augenbrauen (ab y > 0.44*H)
+            d_forehead = math.sqrt(((x - W * 0.50) / (W * 0.26)) ** 2 + ((y - H * 0.53) / (H * 0.13)) ** 2)
+            forehead_keep = max(0.0, min(1.0, (d_forehead - 0.65) / 0.45))
+            if lum > 170:
+                hm = yw * (1.0 - skin_warmth) * forehead_keep * min(1.0, (lum - 170.0) / 48.0)
+                if hm > 0.01:
                     hair_mask_np[y, x] = hm
-                    # Neutrale, warme Naturblond-Basis für SDXL img2img
-                    arr[y, x, 0] = r * (1 - hm * 0.65) + 228.0 * (hm * 0.65)
-                    arr[y, x, 1] = g * (1 - hm * 0.65) + 196.0 * (hm * 0.65)
-                    arr[y, x, 2] = b * (1 - hm * 0.65) + 142.0 * (hm * 0.65)
+
+    # Zuerst die Maske stark weichzeichnen (Radius 26px), BEVOR damit die Vor-Tönung angewendet wird -> 0% harte Kante!
+    hair_mask_pil = Image.fromarray(np.clip(hair_mask_np * 255.0, 0, 255).astype(np.uint8))
+    hair_mask_pil = hair_mask_pil.filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.GaussianBlur(radius=28.0))
+    hm_smooth = np.array(hair_mask_pil).astype(np.float32) / 255.0
+
+    for c_idx, target_val in enumerate([230.0, 198.0, 146.0]):
+        arr[:, :, c_idx] = arr[:, :, c_idx] * (1.0 - hm_smooth * 0.65) + target_val * (hm_smooth * 0.65)
 
     init_for_sdxl = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
-    hair_mask_pil = Image.fromarray(np.clip(hair_mask_np * 255.0, 0, 255).astype(np.uint8))
-    hair_mask_pil = hair_mask_pil.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(radius=18.0))
 
     # 4. ComfyUI CheckpointLoaderSimple -> Juggernaut-XL_v9_RunDiffusionPhoto.safetensors
     print("Lade ComfyUI Checkpoint: Juggernaut-XL_v9_RunDiffusionPhoto.safetensors...")
@@ -219,12 +223,77 @@ def build_sun_head(comfy_portrait_hd: Image.Image) -> Image.Image:
     return full_head_rgba
 
 
+def warp_full_head(
+    rgba_img: Image.Image,
+    smile_level: float = 0.75,
+    blink_level: float = 0.0,
+    brow_lift: float = 0.45,
+    gaze_x: float = 0.0,
+    mouth_open: float = 0.20,
+    head_tilt_deg: float = 0.0,
+) -> Image.Image:
+    S = rgba_img.size[0]
+    k = S / 640.0
+    grid_n = 24
+    step = S / grid_n
+
+    def get_source_uv(x: float, y: float):
+        dx, dy = 0.0, 0.0
+        for sign, mcx, mcy in [(-1.0, 268.0 * k, 498.0 * k), (1.0, 385.0 * k, 498.0 * k)]:
+            dist2 = ((x - mcx) / (58.0 * k)) ** 2 + ((y - mcy) / (58.0 * k)) ** 2
+            if dist2 < 4.0:
+                w = math.exp(-dist2 * 1.15)
+                dx += sign * 15.0 * k * smile_level * w
+                dy += -19.0 * k * smile_level * w
+        for sign, ccx, ccy in [(-1.0, 228.0 * k, 440.0 * k), (1.0, 425.0 * k, 440.0 * k)]:
+            dist2 = ((x - ccx) / (72.0 * k)) ** 2 + ((y - ccy) / (64.0 * k)) ** 2
+            if dist2 < 4.0:
+                w = math.exp(-dist2 * 1.15)
+                dx += sign * 5.5 * k * smile_level * w
+                dy += -10.5 * k * smile_level * w
+        dist_lip = ((x - 326.0 * k) / (64.0 * k)) ** 2 + ((y - 522.0 * k) / (40.0 * k)) ** 2
+        if dist_lip < 4.0:
+            w = math.exp(-dist_lip * 1.2)
+            dy += 12.0 * k * mouth_open * w
+        for ecx, ecy in [(265.0 * k, 372.0 * k), (395.0 * k, 372.0 * k)]:
+            dist_eye = ((x - ecx) / (40.0 * k)) ** 2 + ((y - ecy) / (28.0 * k)) ** 2
+            if dist_eye < 4.0:
+                w = math.exp(-dist_eye * 1.35)
+                if y < ecy + 12.0 * k:
+                    dy += 22.0 * k * blink_level * w
+                if y > ecy:
+                    dy += -4.5 * k * max(0.0, smile_level) * w
+                dist_iris = ((x - ecx) / (20.0 * k)) ** 2 + ((y - ecy) / (16.0 * k)) ** 2
+                if dist_iris < 2.5:
+                    wi = math.exp(-dist_iris * 1.6) * (1.0 - blink_level)
+                    dx += 7.5 * k * gaze_x * wi
+        for bcx, bcy in [(262.0 * k, 322.0 * k), (398.0 * k, 322.0 * k)]:
+            dist_brow = ((x - bcx) / (52.0 * k)) ** 2 + ((y - bcy) / (32.0 * k)) ** 2
+            if dist_brow < 4.0:
+                w = math.exp(-dist_brow * 1.2)
+                dy += -9.0 * k * brow_lift * w
+        return (x - dx, y - dy)
+
+    mesh = []
+    for r in range(grid_n):
+        for c in range(grid_n):
+            x0, y0 = int(round(c * step)), int(round(r * step))
+            x1, y1 = int(round((c + 1) * step)), int(round((r + 1) * step))
+            u0, v0 = get_source_uv(x0, y0)
+            u1, v1 = get_source_uv(x0, y1)
+            u2, v2 = get_source_uv(x1, y1)
+            u3, v3 = get_source_uv(x1, y0)
+            mesh.append(((x0, y0, x1, y1), (u0, v0, u1, v1, u2, v2, u3, v3)))
+
+    warped = rgba_img.transform((S, S), Image.Transform.MESH, mesh, resample=Image.Resampling.BILINEAR)
+    if abs(head_tilt_deg) > 0.01:
+        warped = warped.rotate(head_tilt_deg, resample=Image.Resampling.BICUBIC, center=(S * 0.5, S * 0.5))
+    return warped
+
+
 def main():
     results = run_comfyui_hair_and_face_workflow()
     bg_result1 = Image.open(INPUT_DIR / "option2_1_sonne_background_hd.png").convert("RGB")
-
-    # Importiere warp_full_head aus run_comfyui_face_restore
-    from run_comfyui_face_restore import warp_full_head
 
     crops = []
     for tag, portrait_hd in results:
