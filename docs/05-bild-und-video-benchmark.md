@@ -3,7 +3,8 @@
 
 > **Hardware-Basis:** AMD Radeon PRO W7800 (48 GB VRAM, Netto ~45,0 GiB) | 64 GB System-RAM | ROCm 6.4 nativ | Ubuntu Linux  
 > **Server- & UI-Umgebungen:** ComfyUI v0.3.x nativ (Port 8188) | Ollama Service (Port 11434)  
-> **Stand:** Oktober 2026
+> **Stand:** Oktober 2026  
+> ⚠️ **Historischer Messstand (Okt 2026):** Modellnamen & Werte entsprechen dem damaligen Portfolio. Aktueller Stand: `llm-optimierungen/docs/aktuell-installierte-modelle.md` & `BENCHMARK_RESULTS.md` *(06.12.2026)*.
 
 ---
 
@@ -288,9 +289,9 @@ In Tests werden oft Consumer-Grafikkarten wie die RTX 4090 (24 GB) oder RTX 5090
 
 ## 8. Verknüpfte Skripte & Spezial-Leitfäden
 
-* 📖 [**Ausführliches Gesamthandbuch**](file:///home/clemi/Projekte/LLM/image-video-setup/HANDBUCH_BILD_UND_VIDEO_KI.md)  
-* 🎵 [**Anleitung: Audio & Ton in Videos integrieren**](file:///home/clemi/Projekte/LLM/image-video-setup/anleitung_audio_in_videos.md)  
-* 🎬 [**Anleitung: Längere Videos erstellen (10s, 30s, 1m+)**](file:///home/clemi/Projekte/LLM/image-video-setup/anleitung_laengere_videos.md)  
-* 💾 [**Leitfaden: Modell- & VRAM-Entladung**](file:///home/clemi/Projekte/LLM/image-video-setup/modelle_direkt_entladen.md)  
-* ⚙️ [**ComfyUI Parameter- & Knotenreferenz**](file:///home/clemi/Projekte/LLM/image-video-setup/nodes.md)  
+* 📖 [**Ausführliches Gesamthandbuch**](file:///home/clemi/Projekte/LLM/image-video-setup/docs/01-handbuch-bild-und-video-ki.md)  
+* 🎵 [**Anleitung: Audio & Ton in Videos integrieren**](file:///home/clemi/Projekte/LLM/image-video-setup/docs/12-anleitung-audio-in-wan.md)  
+* 🎬 [**Anleitung: Längere Videos erstellen (10s, 30s, 1m+)**](file:///home/clemi/Projekte/LLM/image-video-setup/docs/20-anleitung-minimax-h3-long-video-automation.md)  
+* 💾 [**Leitfaden: Modell- & VRAM-Entladung**](file:///home/clemi/Projekte/LLM/image-video-setup/docs/03-speicher-und-workflow-guide.md)  
+* ⚙️ [**ComfyUI Parameter- & Knotenreferenz**](file:///home/clemi/Projekte/LLM/image-video-setup/docs/04-nodes-und-workflows.md)  
 * 🔄 [**Sicherer Dienst-Neustart:**](file:///home/clemi/Projekte/LLM/image-video-setup/restart_comfyui.sh) `./restart_comfyui.sh`

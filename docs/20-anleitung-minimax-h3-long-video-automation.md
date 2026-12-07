@@ -107,7 +107,7 @@ sequenceDiagram
 
 ## ❓ Ist das auch als reiner ComfyUI-Workflow umsetzbar?
 
-**Ja!** Genau das leistet dein neuer Workflow **[`05_all_in_one_3szenen_film.json`](file:///home/clemi/Projekte/LLM/image-video-setup/ComfyUI/user/default/workflows/minimax_h3_stufen/05_all_in_one_3szenen_film.json)**:
+**Ja!** Genau das leistet dein neuer Workflow **[`05_all_in_one_3szenen_film.json`](file:///home/clemi/Projekte/LLM/image-video-setup/ComfyUI/user/default/workflows/minimax_h3_stufen/)**:
 * Szene 1 generiert Video 1.
 * `GetVideoComponents` trennt Bild und Ton.
 * Der native Knoten `ImageFromBatch` mit `batch_index = -1` schneidet das letzte Frame ab und leitet es in Szene 2 (`first_frame`).

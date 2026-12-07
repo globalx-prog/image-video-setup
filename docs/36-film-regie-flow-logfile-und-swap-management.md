@@ -1,6 +1,6 @@
 # 🎬 36 — Film-Regie, Story-Flow, Automatisches KI-Upscaling, Production-Log & SWAP-Reclaim
 
-Dieses Dokument beschreibt die vier zentralen Verbesserungen der automatisierten Langfilm-Engine [`auto_movie_maker.py`](../scripts/auto_movie_maker.py) und [`run_1min_movie.sh`](../scripts/run_1min_movie.sh):
+Dieses Dokument beschreibt die vier zentralen Verbesserungen der automatisierten Langfilm-Engine [`auto_movie_maker.py`](../scripts/auto_movie_maker.py) und [`run_movie.sh`](../scripts/run_movie.sh):
 
 ---
 
@@ -39,7 +39,7 @@ flowchart TD
     E --> F["6. Post-Flight Speicherbereinigung<br/>(RAM, glibc, Caches & SWAP)"]
 ```
 
-Wird `--upscale` an [`scripts/run_1min_movie.sh`](../scripts/run_1min_movie.sh) übergeben, generiert die Engine erst alle 12 Szenen, entlädt die 32B-Gewichte und veredelt anschließend alle Clips verlustfrei zu einem fertigen 1080p Full-HD Film – in einem einzigen Aufruf!
+Wird `--upscale` an [`scripts/run_movie.sh`](../scripts/run_movie.sh) übergeben, generiert die Engine erst alle 12 Szenen, entlädt die 32B-Gewichte und veredelt anschließend alle Clips verlustfrei zu einem fertigen 1080p Full-HD Film – in einem einzigen Aufruf!
 
 ---
 
@@ -84,7 +84,7 @@ Starte den Film mit 0.6 Megapixel (+55% native Schärfe), automatischem KI-Upsca
 
 ```bash
 cd /home/clemi/Projekte/LLM/image-video-setup
-./scripts/run_1min_movie.sh --upscale --mp 0.6 --steps 10
+./scripts/run_movie.sh --upscale --mp 0.6 --steps 10
 ```
 *(Logdatei und alle Videos werden sauber in `output/krimi_1min_kino_flow/` abgelegt.)*
 

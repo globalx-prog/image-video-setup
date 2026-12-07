@@ -67,7 +67,7 @@ Möchtest du einen bestehenden 60-Sekunden-Film auf 90 oder 120 Sekunden erweite
 1. Öffne die Story-YAML (`configs/krimi_story_1min_2personen.yaml`) und füge einfach weitere Szenen an (`id: 13`, `id: 14`, etc.).
 2. Starte die Pipeline unter Angabe desselben Ausgabeordners:
    ```bash
-   ./scripts/run_1min_movie.sh --story configs/krimi_story_1min_2personen.yaml --output output/mein_projekt
+   ./scripts/run_movie.sh --story configs/krimi_story_1min_2personen.yaml --output output/mein_projekt
    ```
 3. **Was passiert?**
    * Die vorhandenen Szenen 1 bis 12 werden in Sekundenbruchteilen übersprungen (`[OK] Clip bereits gerendert -> Überspringe Rendering!`).
@@ -78,7 +78,7 @@ Möchtest du einen bestehenden 60-Sekunden-Film auf 90 oder 120 Sekunden erweite
 Wenn eine Szene (z. B. Szene 4) anatomisch ungenau war oder dir der Kamerawinkel nicht gefällt:
 * **Methode A (Über die CLI mit dem neuen Flag):**
   ```bash
-  ./scripts/run_1min_movie.sh --output output/mein_projekt --rerun-scenes 4
+  ./scripts/run_movie.sh --output output/mein_projekt --rerun-scenes 4
   ```
   *(Oder mehrere Szenen kommagetrennt: `--rerun-scenes 4,7`)*
   Das Skript löscht automatisch nur die alten Versionen dieser Szenen, rendert sie frisch neu und aktualisiert den Gesamtfilm.
@@ -92,7 +92,7 @@ Wenn eine Szene (z. B. Szene 4) anatomisch ungenau war oder dir der Kamerawinkel
 ### 3.3 Sofortiges Gesamtfilm-Remastering (`--concat-only`)
 Wenn du Szenen extern nachbearbeitet hast, ein Audiobett austauschen willst oder harte Schnitte vs. weiche Überblendungen testen möchtest **ohne neu zu rendern**:
 ```bash
-./scripts/run_1min_movie.sh --output output/mein_projekt --concat-only --hard-cuts
+./scripts/run_movie.sh --output output/mein_projekt --concat-only --hard-cuts
 ```
 *(Funktioniert in 5 Sekunden – und erfordert nicht einmal, dass ComfyUI gestartet ist!)*
 

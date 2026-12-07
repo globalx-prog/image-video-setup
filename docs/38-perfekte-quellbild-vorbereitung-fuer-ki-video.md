@@ -76,7 +76,7 @@ Mit dem installierten ComfyUI-Workflow schärfst du Porträts auf 4K-Mikroschär
 
 ## 6. Checkliste vor Drehbeginn
 
-Vor dem Start von `./scripts/run_1min_movie.sh`:
+Vor dem Start von `./scripts/run_movie.sh`:
 
 - [x] Ist nur **eine einzige Person** auf dem Foto?
 - [x] Ist der Mund **geschlossen** und der Ausdruck neutral?

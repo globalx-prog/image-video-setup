@@ -7,7 +7,7 @@
 
 | # | Pareto-Maßnahme | Status im aktuellen Skript | Technische Umsetzung | Hardware-Auswirkung |
 | :-: | :--- | :---: | :--- | :--- |
-| **1** | **Turbo 8 Steps** (Sweet Spot) | ✅ **VOLL AKTIV** | Im Runner [`scripts/run_1min_movie.sh`](file:///home/clemi/Projekte/LLM/image-video-setup/scripts/run_1min_movie.sh) als `--steps 8` Standard hinterlegt; lädt Node 5 & 6 (Turbo-LoRA Switch). | **-60 % Samplingzeit** (~70s statt 210s) bei gestochen scharfer Iris & Textur. |
+| **1** | **Turbo 8 Steps** (Sweet Spot) | ✅ **VOLL AKTIV** | Im Runner [`scripts/run_movie.sh`](file:///home/clemi/Projekte/LLM/image-video-setup/scripts/run_movie.sh) als `--steps 8` Standard hinterlegt; lädt Node 5 & 6 (Turbo-LoRA Switch). | **-60 % Samplingzeit** (~70s statt 210s) bei gestochen scharfer Iris & Textur. |
 | **2** | **EasyCache DiT-Redundanz** | ✅ **VOLL AKTIV** | Fest in Node 7 von `build_api_prompt_ref2v` und `build_api_prompt_i2v` integriert (`reuse_threshold: 0.2`). | **-20 % bis -25 % Rechenzeit** völlig verlustfrei. |
 | **3** | **Kino-Überblendungen & Audio-EQ** | ✅ **VOLL AKTIV** | In `concatenate_scenes` standardmäßig aktiv: 0,4s `xfade` (Video) + `acrossfade` (Audio) + 75Hz Highpass-Filter. | Beseitigt Schnitt-Ruckeln, Timestamp-Versatz und dumpfen Tiefton-Matsch. |
 | **4** | **R-ESRGAN 4x+ 1080p Upscaling** | ✅ **VOLL OPTIMIERT & GEPRÜFT** | Aktivierbar über `--upscale`. Nutzt Node 20, 21 & 22 (VRAM-Vorreinigung + 2er-Batches in FP16 mit 0.5 Lanczos Downsampling auf 1080p). | Volle 1920×1080 Full-HD Auflösung (16 Mbps) in nur **+20s pro Szene** statt 15 Min nativer 1080p-Diffusion. Verhindert HIP-OOM zu 100 %. |
@@ -54,7 +54,7 @@ flowchart TD
 Dieser Befehl schöpft das Pareto-Optimum vollständig aus:
 
 ```bash
-cd /home/clemi/Projekte/LLM/image-video-setup && ./scripts/run_1min_movie.sh --upscale
+cd /home/clemi/Projekte/LLM/image-video-setup && ./scripts/run_movie.sh --upscale
 ```
 
 * **Rechenzeit:** ca. 18 Minuten für den gesamten 1-Minuten-Film (12 Szenen à 5s).

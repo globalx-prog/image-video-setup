@@ -49,7 +49,7 @@ Um die Generierungszeit von 33 Minuten auf **unter 90 Sekunden pro Clip** zu sen
 | **`steps`** | **`8`** | Exakt abgestimmt auf das LoRA; berechnet den Clip in ca. 85 Sekunden. |
 | **`cfg`** | **`1.0`** | **Zwingend bei Turbo!** Verhindert Farbverbrennungen und halbiert die Berechnungszeit. |
 | **Auflösung (`Resolution`)** | **`768 × 512`** *(Querformat)*<br>oder **`512 × 768`** *(Hochformat / Social Media)* | **Der Hebel für Schnelligkeit:** Rendert doppelt so schnell wie 1080p bei hoher nativer Schärfe. |
-| **`megapixels`** | **`0.4` (Speed) oder `0.5` (Qualität)** | **Der wichtigste Stabilitäts-Hebel:** `0.4` (864×480) für blitzschnelle Tests ohne Swap (75s). `0.5` (960×544) als Qualitäts-Sweet-Spot (85s). Bei `0.6` droht Swap-Lag; **bei `0.8+` akute Absturzgefahr!** *(Siehe [Stabilitätsmatrix](file:///home/clemi/Projekte/LLM/image-video-setup/SPEICHER_UND_AUFLOESUNG_MATRIX.md))*. |
+| **`megapixels`** | **`0.4` (Speed) oder `0.5` (Qualität)** | **Der wichtigste Stabilitäts-Hebel:** `0.4` (864×480) für blitzschnelle Tests ohne Swap (75s). `0.5` (960×544) als Qualitäts-Sweet-Spot (85s). Bei `0.6` droht Swap-Lag; **bei `0.8+` akute Absturzgefahr!** *(Siehe [Stabilitätsmatrix](file:///home/clemi/Projekte/LLM/image-video-setup/docs/03-speicher-und-workflow-guide.md))*. |
 | **`duration` (Dauer)** | **`5.0` Sekunden** | Ergibt bei 3 Blöcken exakt deinen **15-Sekunden-Film**. |
 | **Sampler / Scheduler** | **`Euler` / `simple`** | Sauberer Farbverlauf und flüssige Bewegung. |
 

@@ -73,10 +73,10 @@ Dieser Befehl führt die gesamte Pipeline vollautomatisch aus:
 - **Weiche Blenden:** Nutzt standardmäßig 0,4s `xfade` und `acrossfade`.
 
 ```bash
-./scripts/run_1min_movie.sh --upscale
+./scripts/run_movie.sh --upscale
 ```
 
-*(Alternativ: Ohne Upscaler für schnellen 480p-Test: `./scripts/run_1min_movie.sh`)*
+*(Alternativ: Ohne Upscaler für schnellen 480p-Test: `./scripts/run_movie.sh`)*
 
 ---
 

@@ -62,7 +62,7 @@ Um die volle Leistung deiner 48 GB AMD-Grafikkarte abzurufen, arbeitet das Setup
 
 ## 2. Installierte Modelle & Empfohlene Einsatzbereiche
 
-> 💡 **Ausführliches Benchmark-Ranking & Gesamtübersicht:** Siehe [BILD_UND_VIDEO_BENCHMARK_BEWERTUNG.md](BILD_UND_VIDEO_BENCHMARK_BEWERTUNG.md) für das vollständige Multi-Kriterien-Ranking aller 4 Kategorien (Bild, Video, Sprach-KI & ControlNets).
+> 💡 **Ausführliches Benchmark-Ranking & Gesamtübersicht:** Siehe [05-bild-und-video-benchmark.md](05-bild-und-video-benchmark.md) für das vollständige Multi-Kriterien-Ranking aller 4 Kategorien (Bild, Video, Sprach-KI & ControlNets).
 
 Alle Modelle sind heruntergeladen, verifiziert und in ComfyUI registriert:
 
@@ -364,7 +364,7 @@ Falls du Dateien von Hugging Face oder Civitai manuell lädst, gehören sie in d
 
 ## 6. VRAM-Sicherheit & Stabilitätsschutz (Freeze-Prävention)
 
-> 📖 **Ausführlicher Leitfaden:** Siehe das dedizierte Handbuch [**`SICHERHEITSGUIDE_OLLAMA_COMFYUI.md`**](file:///home/clemi/Projekte/LLM/image-video-setup/SICHERHEITSGUIDE_OLLAMA_COMFYUI.md).
+> 📖 **Ausführlicher Leitfaden:** Siehe das dedizierte Handbuch [**`SICHERHEITSGUIDE_OLLAMA_COMFYUI.md`**](file:///home/clemi/Projekte/LLM/image-video-setup/docs/02-sicherheitsguide-ollama-comfyui.md).
 
 Dein Rechner besitzt **48 GB VRAM**, **64 GB System-RAM** und **36 GB Swap**. Dennoch ist Vorsicht geboten, wenn Sprachmodelle (Ollama) und Bild-/Videomodelle (ComfyUI) gleichzeitig laufen:
 
@@ -507,18 +507,18 @@ Wann immer ein Modell vollständig in den VRAM passt, läuft die Berechnung ohne
 
 Für detaillierte Schritt-für-Schritt-Anleitungen stehen separate Praxisleitfäden zur Verfügung:
 
-1. 🎵 [**Anleitung: Audio & Ton in KI-Videos integrieren**](file:///home/clemi/Projekte/LLM/image-video-setup/anleitung_audio_in_videos.md):  
+1. 🎵 [**Anleitung: Audio & Ton in KI-Videos integrieren**](file:///home/clemi/Projekte/LLM/image-video-setup/docs/12-anleitung-audio-in-wan.md):  
    Muxing direkt in ComfyUI über `LoadAudio` an `VHS_VideoCombine`, KI-Soundeffekte (Foley AI) und FFmpeg-Befehle.
-2. 🎬 [**Anleitung: Längere KI-Videos erstellen (10s, 30s, 1m+)**](file:///home/clemi/Projekte/LLM/image-video-setup/anleitung_laengere_videos.md):  
+2. 🎬 [**Anleitung: Längere KI-Videos erstellen (10s, 30s, 1m+)**](file:///home/clemi/Projekte/LLM/image-video-setup/docs/20-anleitung-minimax-h3-long-video-automation.md):  
    Der „Last-Frame Chaining“-Workflow (Frame 49 ➔ Startbild für Clip 2), filmische Storyboard-Montage und Frame-Interpolation.
-3. 💾 [**Leitfaden: Modell- & VRAM-Entladung**](file:///home/clemi/Projekte/LLM/image-video-setup/modelle_direkt_entladen.md):  
+3. 💾 [**Leitfaden: Modell- & VRAM-Entladung**](file:///home/clemi/Projekte/LLM/image-video-setup/docs/03-speicher-und-workflow-guide.md):  
    Warum VRAM-Cleanup bei Wan/Flux unnötig ist und warum nur MiniMax H3 und Modellwechsel Entladen erfordern.
-4. ⚙️ [**ComfyUI Knoten- & Parameterreferenz**](file:///home/clemi/Projekte/LLM/image-video-setup/nodes.md):  
+4. ⚙️ [**ComfyUI Knoten- & Parameterreferenz**](file:///home/clemi/Projekte/LLM/image-video-setup/docs/04-nodes-und-workflows.md):  
    Detaillierte Erläuterungen zu Dual-DiT-Splits, samplers, Parametern und Stabilitäts-Flags (`start_comfyui.sh`).
-5. 🐭 [**Regie- & Produktionsleitfaden: 15s-Kurzfilm (MiniMax H3)**](file:///home/clemi/Projekte/LLM/image-video-setup/anleitung_kurzfilm_maus_minimax.md):  
+5. 🐭 [**Regie- & Produktionsleitfaden: 15s-Kurzfilm (MiniMax H3)**](file:///home/clemi/Projekte/LLM/image-video-setup/docs/21-anleitung-kurzfilm-maus-minimax.md):  
    Vollständiges Storyboard, Kamera- & Szenen-Settings, Audio-Prompts und FFmpeg-Concat für „Die kleine Maus im Käseladen“.
-6. ⛓️ [**Praxisleitfaden: Multi-Stage Workflows & Video-Erweiterung**](file:///home/clemi/Projekte/LLM/image-video-setup/anleitung_multistage_und_video_erweiterung.md):  
+6. ⛓️ [**Praxisleitfaden: Multi-Stage Workflows & Video-Erweiterung**](file:///home/clemi/Projekte/LLM/image-video-setup/docs/10-leitfaden-idealer-minimax-workflow.md):  
    Automatisierte Verkettung in ComfyUI, Abspeichern aller Einzelclips plus Gesamtfilm und nachträgliches Erweitern ohne Neurendern.
-7. 📊 [**Stabilitäts- & Auflösungsmatrix (MiniMax H3 vs. Wan 2.2)**](file:///home/clemi/Projekte/LLM/image-video-setup/SPEICHER_UND_AUFLOESUNG_MATRIX.md):  
+7. 📊 [**Stabilitäts- & Auflösungsmatrix (MiniMax H3 vs. Wan 2.2)**](file:///home/clemi/Projekte/LLM/image-video-setup/docs/03-speicher-und-workflow-guide.md):  
    Warum Megapixel quadratisch skalieren, warum 0.8 mit MiniMax H3 crasht und wie man das System mit 0.4 dauerhaft lag-frei hält.
 

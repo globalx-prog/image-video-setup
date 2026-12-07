@@ -86,7 +86,7 @@ export AMD_SERIALIZE_KERNEL=0
 export HSA_OVERRIDE_GFX_VERSION=11.0.0
 ```
 
-Diese Variablen können in die `~/.bashrc` oder in die ComfyUI-Startskripte (`start_comfyui.sh` / `run_1min_movie.sh`) eingetragen werden.
+Diese Variablen können in die `~/.bashrc` oder in die ComfyUI-Startskripte (`start_comfyui.sh` / `run_movie.sh`) eingetragen werden.
 
 ---
 

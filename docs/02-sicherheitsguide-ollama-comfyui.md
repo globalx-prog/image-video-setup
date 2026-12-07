@@ -86,10 +86,10 @@ Deine Karte hat **48 GB physischen Speicher**. Abzüglich 3 GB Sicherheitsreserv
 
 | Typ | Modell | Reiner Modell-VRAM | VRAM inkl. Cache / Puffer |
 | :--- | :--- | :--- | :--- |
-| **LLM (Sehr groß)** | `qwen3-next-80b` | 42 GB | **~44 GB** (Exklusiv!) |
-| **LLM (Groß)** | `artemis-31b` / `qwen3-coder` / `35b` | 30–33 GB | **~35–37 GB** |
-| **LLM (Mittel)** | `qwen3-obliterated` (23B) | 23 GB | **~26 GB** |
-| **LLM (Kompakt)** | `qwen3.8-27b-q4` | 16 GB | **~18–20 GB** |
+| **LLM (Sehr groß)** | `strata/qwen3.8-flash-next` *(Modus 5)* | 44,2 GB *(gemessen)* | **~44 GB** (Exklusiv!) |
+| **LLM (Groß)** | `qwen3-coder-speed` *(Modus 3)* | 18,5 GB | **~23,6 GB** *(@64k)* |
+| **LLM (Mittel)** | `strata/inkling-2-mini` *(Modus 2)* / `llama3.3-70b-abliterated-speculative` *(Modus 6)* | 22,2 / 37,5 GB | **~22 GB** / **~41,6 GB** *(Exklusiv!)* |
+| **LLM (Kompakt)** | `qwen3_coder14b_16K` *(Modus 4)* / `qwen2.5vl:7b` | 10 / 7,2 GB | **~12 GB** / **~9 GB** *(gemessen)* |
 | **Video-KI (Sehr groß)**| **Wan 2.1 (14B)** | 28,5 GB + 6,7 GB Text | **~35 GB** (Exklusiv!) |
 | **Video-KI (Sehr groß)**| **MiniMax-H3 (Hailuo 03)** | 19,5 GB + 25,3 GB Text | **~35 GB** (Exklusiv!) |
 | **Video-KI (Kompakt)** | **LTX-Video 2B** / **SVD-XT** | 5,4–9 GB | **~8–12 GB** |
@@ -104,17 +104,17 @@ Deine Karte hat **48 GB physischen Speicher**. Abzüglich 3 GB Sicherheitsreserv
 ### 🟢 Modus 1: "Sorgloser Chat & Bildgenerierung im Chat" (Open WebUI)
 *Wenn du in Open WebUI ganz normal chattest und nebenbei Bilder generieren lässt:*
 
-* **Kombination A (Kompaktes LLM + FLUX.1):**  
-  * LLM: `qwen3.8-27b-q4` (~18 GB)
-  * Bild: `flux1-schnell-fp8.safetensors` (~18 GB)
-  * **Summe: ~36 GB / 45 GB** $\rightarrow$ **100% grün & absturzsicher!**
-* **Kombination B (Großes 32B-LLM + SDXL Base):**  
-  * LLM: `qwen3.8-35b-distill` oder `qwen3-coder` (~35 GB)
-  * Bild: `sd_xl_base_1.0.safetensors` (~7,5 GB)
-  * **Summe: ~42,5 GB / 45 GB** $\rightarrow$ **Stabil im sicheren Rahmen!**
+* **Kombination A (Speed-Coder + Juggernaut XL):**  
+  * LLM: `qwen3-coder-speed` (~18 GB)
+  * Bild: `Juggernaut-XL_v9_RunDiffusionPhoto.safetensors` (~7,5 GB)
+  * **Summe: ~25,5 GB / 45 GB** $\rightarrow$ **100% grün & absturzsicher!**
+* **Kombination B (Lightweight-Coder + Vision):**  
+  * LLM: `qwen3_coder14b_16K` (~10 GB) oder `qwen2.5vl:7b` (~8,9 GB)
+  * Bild: `Juggernaut-XL_v9_RunDiffusionPhoto.safetensors` (~7,5 GB)
+  * **Summe: ~17,5 GB / 45 GB** $\rightarrow$ **Stabil im sicheren Rahmen!**
 
 > ⚠️ **Todsünde in Modus 1:**  
-> Ein 32B/35B/80B-Modell in Ollama aktiv haben **UND gleichzeitig FLUX.1 (18 GB)** anwerfen. (35 + 18 = 53 GB $\rightarrow$ **Freeze!**)
+> Ein 70B-Modell (`llama3.3-70b-abliterated-speculative`, ~37 GB) aktiv haben **UND gleichzeitig FLUX.2 (38 GB)** anwerfen. (37 + 38 = 75 GB $\rightarrow$ **Freeze!**)
 
 ---
 
@@ -127,10 +127,10 @@ Deine Karte hat **48 GB physischen Speicher**. Abzüglich 3 GB Sicherheitsreserv
 
 ---
 
-### 🧠 Modus 3: "Große Coding- & Denk-Sessions" (80B LLM)
-*Wenn du mit `qwen3-next-80b` (42 GB) arbeitest:*
+### 🧠 Modus 3: "Große Coding- & Denk-Sessions" (125B / 70B)
+*Wenn du mit `strata/qwen3.8-flash-next` (44,2 GB VRAM gemessen, Modus 5) oder `llama3.3-70b-abliterated-speculative` (~37 GB, Modus 6) arbeitest:*
 
-* Dieses Modell füllt deine 48 GB Karte fast bis zum Rand.
+* Diese Modelle füllen deine 48-GB-Karte *(~45 GiB netto)* fast bis zum Rand.
 * **Goldene Regel:** In diesem Modus darf **keine Bildgenerierung** parallel laufen.
 * Vor Bildgenerierungen kurz `free_vram.sh` ausführen.
 
@@ -184,9 +184,9 @@ Im Ordner `image-video-setup/` liegt das Skript [`free_vram.sh`](file:///home/cl
 | **VRAM sofort komplett leeren** | `/home/clemi/Projekte/LLM/image-video-setup/free_vram.sh` |
 | **VRAM-Auslastung prüfen** | `rocm-smi --showmeminfo vram` |
 | **Prüfen, was Ollama im Speicher hat**| `ollama ps` |
-| **Ollama gezielt stoppen** | `ollama stop qwen3.8-35b-distill` *(oder welches Modell läuft)* |
+| **Ollama gezielt stoppen** | `ollama stop qwen3-coder-speed` *(oder welches Modell läuft)* |
 | **ComfyUI-Speicher im Browser leeren**| Menü rechts ➔ *Clear Queue* / *Unload Models* |
-| **Open WebUI Standard-Bildmodell** | In *Admin ➔ Einstellungen ➔ Bilder*: `flux1-schnell-fp8.safetensors` |
+| **Open WebUI Standard-Bildmodell** | In *Admin ➔ Einstellungen ➔ Bilder*: `Juggernaut-XL_v9_RunDiffusionPhoto.safetensors` |
 
 ---
 
