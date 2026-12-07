@@ -59,5 +59,7 @@ Die neuesten und fortgeschrittensten Optimierungen für maximale Qualität in mi
 | [`36-film-regie-flow-logfile-und-swap-management.md`](36-film-regie-flow-logfile-und-swap-management.md) | **Film-Regie, Upscale-Verbindung & SWAP** | 3-Akt Dramaturgie gegen Ping-Pong-Cuts, automatische End-zu-End KI-Upscaling Pipeline, production.log & SWAP-Reclaim. |
 | [`37-comfyui-performance-gui-tuning-und-fluessiges-arbeiten.md`](37-comfyui-performance-gui-tuning-und-fluessiges-arbeiten.md) | **ComfyUI Performance & GUI-Tuning** | Beseitigung von Canvas-Lag (Straight Links), History-Cleanup, Linux Swappiness, DPM High und VRAM-Warmstart. |
 | [`38-perfekte-quellbild-vorbereitung-fuer-ki-video.md`](38-perfekte-quellbild-vorbereitung-fuer-ki-video.md) | **Perfekte Quellbild-Vorbereitung** | Bildausschnitt (Bust-Shot), Mimik, Licht, Freistellung, Pre-FaceDetailer (0.32 Denoise) & Dateiformate. |
+| [`39-modulare-film-produktion-und-referenzprompt-optimierung.md`](39-modulare-film-produktion-und-referenzprompt-optimierung.md) | **Modulare Film-Produktion & Prompting** | Szenen anhängen, `--rerun-scenes`, `--concat-only`, Kausalketten gegen Loop-Fehler & 0.6 MP Sweet-Spot. |
+| [`40-master-referenz-workflows-ordner-skript-und-langfilm.md`](40-master-referenz-workflows-ordner-skript-und-langfilm.md) | **Master-Referenz: 11 Workflows, Ordner-zu-Video & Langfilm** | Übersicht der 11 bereinigten Workflows (3 Ordner), interaktives `folder_images_to_videos.py` Skript & `run_movie.sh` Optimierungs-Tipps. |
 
 
