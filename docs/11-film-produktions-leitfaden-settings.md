@@ -144,7 +144,7 @@ In dieser Matrix siehst du den aktuellen Entwicklungsstand des Setups sowie die 
 | **Regie-System** | 4-Spur Prompt-Enhancer | 🟢 **Realisiert** | Python Prompt-Synthese | Kombiniert `style`, `action`, `camera` und `audio` strukturiert. |
 | **Auflösung** | 1080p Batched Upscaling | 🟢 **Realisiert** | `ImageUpscaleWithModelBatched` + R-ESRGAN | Verwandelt 0.4 MP Basis-Render in sauberes Full HD. |
 | **Post-Production** | Verlustfreier Video-Schnitt | 🟢 **Realisiert** | FFmpeg Concat Demuxer (`-c copy`) | Verbindet $N$ Szenen in unter 1 Sekunde zum Gesamtfilm. |
-| **Drehbuch** | LLM-Freitext-Zerlegung | 🟢 **Realisiert** | Ollama (`qwen3.8-27b-q4`) API | Verwandelt Buchabsätze automatisch in 5s-Kamera-Shots. |
+| **Drehbuch** | LLM-Freitext-Zerlegung | 🟢 **Realisiert** | Ollama (`qwen3-coder-speed`) API | Verwandelt Buchabsätze automatisch in 5s-Kamera-Shots. |
 | --- | --- | --- | --- | --- |
 | **Charakter** | Multi-Charakter-Tracking | 🟡 *Möglich* | Ref-Images 0 bis N (`<Picture 2>`) | Zwei Personen gleichzeitig im Bild konsistent halten. |
 | **Charakter** | Master-Face-Detailer | 🟡 *Möglich* | Impact Pack / FaceDetailer | Schärft das Master-Porträt vor Drehstart, um Falten/Augen zu perfektionieren. |
@@ -399,7 +399,7 @@ Alle Messwerte basieren auf dem Testsystem mit **AMD Radeon PRO W7800 (48 GB VRA
 | **9** | **Multi-Charakter-Tracking (`--character2`)** | Storytelling & Dialog | **+5s bis +8s** Conditioning-Zeit | Ermöglicht konsistente Interaktionen zwischen zwei (oder bis zu 9) eigenständigen Personen im Bild (`<Picture 1>` und `<Picture 2>`). |
 | **10**| **ROCm Native CK-SDPA & Kernel Tuning** | Stabilität & Hardware | Verhindert Abstürze & Timeouts | Deaktiviert fehlerhafte SDMA-Transfers (`HSA_ENABLE_SDMA=0`), schützt Desktop-VRAM (`--reserve-vram 3`) und nutzt File-backed `mmap` statt 19 GB Swap-Stau. |
 | **11**| **Verlustfreier Concat-Schnitt (FFmpeg)** | Post-Production | **< 1 Sekunde** für den ganzen Film | Verbindet alle Teilszenen verlustfrei per Stream-Copy (`-c copy`) mit synchronem Stereo-Ton ohne zeitraubendes Re-Encoding. |
-| **12**| **Ollama LLM-Drehbuchzerlegung** | Automation | **~10s** einmalig vor Filmstart | Zerlegt Roman- oder Fließtext über ein lokales Modell (`qwen3.8-27b-q4`) vollautomatisch in nummerierte 5s-Szenen mit Kamera- und Audio-Tags. |
+| **12**| **Ollama LLM-Drehbuchzerlegung** | Automation | **~10s** einmalig vor Filmstart | Zerlegt Roman- oder Fließtext über ein lokales Modell (`qwen3-coder-speed`) vollautomatisch in nummerierte 5s-Szenen mit Kamera- und Audio-Tags. |
 
 ---
 

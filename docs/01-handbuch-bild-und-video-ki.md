@@ -369,15 +369,15 @@ Falls du Dateien von Hugging Face oder Civitai manuell lädst, gehören sie in d
 Dein Rechner besitzt **48 GB VRAM**, **64 GB System-RAM** und **36 GB Swap**. Dennoch ist Vorsicht geboten, wenn Sprachmodelle (Ollama) und Bild-/Videomodelle (ComfyUI) gleichzeitig laufen:
 
 ### Das Kernproblem (Ursache für GPU-Freezes):
-1. **Ollama und ComfyUI wissen nichts voneinander:**  
-   Wenn Ollama ein 30–35 GB Modell im Speicher hält (`qwen3.8-35b`, `artemis-31b`, `qwen3-coder`) und parallel ComfyUI gestartet wird (FLUX: 18 GB / Wan: 35 GB), fordern beide zusammen **über 55 GB VRAM** an!
+1. **LLM-Server (Ollama/Strata) und ComfyUI wissen nichts voneinander:**  
+   Wenn ein großes LLM im VRAM hält (z. B. `strata/qwen4-35b-a3b` ~27 GB, `strata/qwen3.8-flash-next` ~44 GB oder `llama3.3-70b-abliterated-speculative` ~37 GB) und parallel ComfyUI gestartet wird (Juggernaut XL: ~7,5 GB / FLUX.2: ~38 GB / Wan: 35 GB), fordern beide zusammen schnell **mehr als 45 GB VRAM** an!
 2. **Die Folge auf AMD ROCm:**  
    Der Kernel versucht, VRAM über PCIe in den RAM auszulagern (SVM Page-Migration). Die SDMA-Engine der GPU läuft in ein Hardware-Timeout (`Fence fallback timer expired on ring sdma0`), und der gesamte Desktop friert ein!
 
 ### Die 3 Schutz-Regeln:
 1. **Chat & Bild parallel (Open WebUI):**  
-   * **Entweder** kompaktes LLM (`qwen3.8-27b-q4`, ~18 GB) + **FLUX.1 schnell** (18 GB) = **36 GB / 45 GB (100% sicher)**.
-   * **Oder** großes LLM (35B, ~35 GB) + **SDXL Base** (7,5 GB) = **42,5 GB / 45 GB (Sicher)**.
+   * **Entweder** Speed-Coder (`qwen3-coder-speed`, ~18 GB) + **Juggernaut XL** (~7,5 GB) = **~25,5 GB / 45 GB (100% sicher)**.
+   * **Oder** Lightweight-Coder (`qwen3_coder14b_16K`, ~10 GB) + **Juggernaut XL** (~7,5 GB) = **~17,5 GB / 45 GB (Sicher)**.
 2. **High-End Video (Wan 2.1 / MiniMax-H3):**  
    * Diese Modelle brauchen **35 GB VRAM ganz für sich allein**!
    * **Pflicht:** Vor dem Starten eines Video-Workflows den VRAM kurz freiräumen:

@@ -96,7 +96,7 @@ sequenceDiagram
 ```
 
 ### Die Kernschritte im Code:
-1. **Drehbuch-Auflösung:** Liest `story.yaml` ein. Wenn eine Textdatei übergeben wird, fragt das Skript das lokale LLM `qwen3.8-27b-q4` in Ollama nach einer Aufteilung in 5s-Blöcke.
+1. **Drehbuch-Auflösung:** Liest `story.yaml` ein. Wenn eine Textdatei übergeben wird, fragt das Skript das lokale LLM `qwen3-coder-speed` in Ollama nach einer Aufteilung in 5s-Blöcke.
 2. **API-Injektion:** Sendet den jeweiligen MiniMax-Graphen an `http://127.0.0.1:8188/prompt`.
 3. **Status-Polling:** Fragt alle 2 Sekunden den Endpunkt `/history/<prompt_id>` ab, bis der Clip fertig gerechnet ist.
 4. **Frame-Extraktion:** Führt `ffmpeg -sseof -0.1 -i szene_N.mp4 -update 1 last_frame.png` aus, um den perfekten Übergabepunkt zu sichern.
