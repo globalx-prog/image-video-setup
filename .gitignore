@@ -49,5 +49,7 @@ __pycache__/
 .DS_Store
 **/.env
 
+/home/clemi/Projekte/LLM/image-video-setup/configs/fortsetzung ab szene 25.txt
 
-
+configs/fortsetzung_szene_25.txt
+configs/funcontrol.yaml
